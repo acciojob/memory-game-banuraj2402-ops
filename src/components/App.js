@@ -73,24 +73,43 @@ const App = () => {
 
   return (
     <div>
-      {/* Do not remove the main div */}
-
       {level === "" ? (
         <div className="levels_container">
           <h1>Welcome!</h1>
           <h2>Select Level</h2>
 
-          <button id="easy" data-cy="easy" onClick={() => handleLevel("easy")}>
+          <label>
+            <input
+              type="radio"
+              id="easy"
+              name="level"
+              value="easy"
+              onChange={() => handleLevel("easy")}
+            />
             Easy
-          </button>
+          </label>
 
-          <button id="normal" data-cy="normal" onClick={() => handleLevel("normal")}>
+          <label>
+            <input
+              type="radio"
+              id="normal"
+              name="level"
+              value="normal"
+              onChange={() => handleLevel("normal")}
+            />
             Normal
-          </button>
+          </label>
 
-          <button id="hard" data-cy="hard" onClick={() => handleLevel("hard")}>
+          <label>
+            <input
+              type="radio"
+              id="hard"
+              name="level"
+              value="hard"
+              onChange={() => handleLevel("hard")}
+            />
             Hard
-          </button>
+          </label>
         </div>
       ) : (
         <>
