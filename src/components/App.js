@@ -21,6 +21,7 @@ const App = () => {
       numbers.push(i);
       numbers.push(i);
     }
+
     const shuffled = numbers
       .sort(() => Math.random() - 0.5)
       .map((value, index) => ({
@@ -40,103 +41,86 @@ const App = () => {
   };
 
   const handleCardClick = (card) => {
-  if (
-    disabled ||
-    flipped.find((c) => c.id === card.id) ||
-    matched.includes(card.value)
-  ) {
-    return;
-  }
-
-  const newFlipped = [...flipped, card];
-  setFlipped(newFlipped);
-
-  if (newFlipped.length === 2) {
-    setDisabled(true);
-
-    if (newFlipped[0].value === newFlipped[1].value) {
-      setMatched((prev) => [...prev, newFlipped[0].value]);
-
-      setTimeout(() => {
-        setFlipped([]);
-        setDisabled(false);
-      }, 500);
-    } else {
-      setTimeout(() => {
-        setFlipped([]);
-        setDisabled(false);
-      }, 1000);
+    if (
+      disabled ||
+      flipped.find((c) => c.id === card.id) ||
+      matched.includes(card.value)
+    ) {
+      return;
     }
-  }
-};
 
- return (
-  <div>
-    {/* Do not remove the main div */}
+    const newFlipped = [...flipped, card];
+    setFlipped(newFlipped);
 
-    {level === "" ? (
-      <div className="levels_container">
-        <h2>Select Level</h2>
+    if (newFlipped.length === 2) {
+      setDisabled(true);
 
-        <label>
-          <input
-            type="radio"
-            id="easy"
-            name="level"
-            onChange={() => handleLevel("easy")}
-          />
-          Easy
-        </label>
+      if (newFlipped[0].value === newFlipped[1].value) {
+        setMatched((prev) => [...prev, newFlipped[0].value]);
 
-        <label>
-          <input
-            type="radio"
-            id="normal"
-            name="level"
-            onChange={() => handleLevel("normal")}
-          />
-          Normal
-        </label>
+        setTimeout(() => {
+          setFlipped([]);
+          setDisabled(false);
+        }, 500);
+      } else {
+        setTimeout(() => {
+          setFlipped([]);
+          setDisabled(false);
+        }, 1000);
+      }
+    }
+  };
 
-        <label>
-          <input
-            type="radio"
-            id="hard"
-            name="level"
-            onChange={() => handleLevel("hard")}
-          />
-          Hard
-        </label>
-      </div>
-    ) : (
-      <>
-        <h2>{level.toUpperCase()} LEVEL</h2>
+  return (
+    <div>
+      {/* Do not remove the main div */}
 
-        <div className="cells_container">
-          {cards.map((card) => {
-            const isOpen =
-              flipped.find((c) => c.id === card.id) ||
-              matched.includes(card.value);
+      {level === "" ? (
+        <div className="levels_container">
+          <h1>Welcome!</h1>
+          <h2>Select Level</h2>
 
-            return (
-              <div
-                key={card.id}
-                className={`cell ${isOpen ? "open" : ""}`}
-                onClick={() => handleCardClick(card)}
-              >
-                {isOpen ? card.value : "?"}
-              </div>
-            );
-          })}
+          <button id="easy" data-cy="easy" onClick={() => handleLevel("easy")}>
+            Easy
+          </button>
+
+          <button id="normal" data-cy="normal" onClick={() => handleLevel("normal")}>
+            Normal
+          </button>
+
+          <button id="hard" data-cy="hard" onClick={() => handleLevel("hard")}>
+            Hard
+          </button>
         </div>
+      ) : (
+        <>
+          <h2>{level.toUpperCase()} LEVEL</h2>
 
-        {matched.length === levelConfig[level] && (
-          <h2>🎉 You Won!</h2>
-        )}
-      </>
-    )}
-  </div>
-);
+          <div className="cells_container">
+            {cards.map((card) => {
+              const isOpen =
+                flipped.find((c) => c.id === card.id) ||
+                matched.includes(card.value);
+
+              return (
+                <div
+                  key={card.id}
+                  className={`cell ${isOpen ? "open" : ""}`}
+                  onClick={() => handleCardClick(card)}
+                >
+                  {isOpen ? card.value : "?"}
+                </div>
+              );
+            })}
+          </div>
+
+          {matched.length === levelConfig[level] && (
+            <h2>🎉 You Won!</h2>
+          )}
+        </>
+      )}
+    </div>
+  );
 };
 
 export default App;
