@@ -78,38 +78,17 @@ const App = () => {
           <h1>Welcome!</h1>
           <h2>Select Level</h2>
 
-          <label>
-            <input
-              type="radio"
-              id="easy"
-              name="level"
-              value="easy"
-              onChange={() => handleLevel("easy")}
-            />
-            Easy
-          </label>
+          <button id="easy" data-cy="easy" onClick={() => handleLevel("easy")}>
+  Easy
+</button>
 
-          <label>
-            <input
-              type="radio"
-              id="normal"
-              name="level"
-              value="normal"
-              onChange={() => handleLevel("normal")}
-            />
-            Normal
-          </label>
+<button id="normal" data-cy="normal" onClick={() => handleLevel("normal")}>
+  Normal
+</button>
 
-          <label>
-            <input
-              type="radio"
-              id="hard"
-              name="level"
-              value="hard"
-              onChange={() => handleLevel("hard")}
-            />
-            Hard
-          </label>
+<button id="hard" data-cy="hard" onClick={() => handleLevel("hard")}>
+  Hard
+</button>
         </div>
       ) : (
         <>
