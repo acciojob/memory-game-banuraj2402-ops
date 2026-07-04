@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./../styles/App.css";
 
 const levelConfig = {
@@ -7,118 +7,92 @@ const levelConfig = {
   hard: 16,
 };
 
+const generateCards = (count) => {
+  const numbers = Array.from({ length: count / 2 }, (_, i) => i + 1);
+  const cards = [...numbers, ...numbers]
+    .sort(() => Math.random() - 0.5)
+    .map((num, index) => ({
+      id: index,
+      value: num,
+      flipped: false,
+      matched: false,
+    }));
+
+  return cards;
+};
+
 const App = () => {
   const [level, setLevel] = useState("");
   const [cards, setCards] = useState([]);
   const [flipped, setFlipped] = useState([]);
-  const [matched, setMatched] = useState([]);
   const [disabled, setDisabled] = useState(false);
 
-  const createBoard = (pairs) => {
-    const numbers = [];
-
-    for (let i = 1; i <= pairs; i++) {
-      numbers.push(i);
-      numbers.push(i);
+  useEffect(() => {
+    if (level) {
+      setCards(generateCards(levelConfig[level]));
+      setFlipped([]);
     }
+  }, [level]);
 
-    const shuffled = numbers
-      .sort(() => Math.random() - 0.5)
-      .map((value, index) => ({
-        id: index,
-        value,
-      }));
+  const handleFlip = (index) => {
+    if (disabled) return;
 
-    setCards(shuffled);
-    setFlipped([]);
-    setMatched([]);
-    setDisabled(false);
-  };
+    const newCards = [...cards];
+    const clickedCard = newCards[index];
 
-  const handleLevel = (selectedLevel) => {
-    setLevel(selectedLevel);
-    createBoard(levelConfig[selectedLevel]);
-  };
+    if (clickedCard.flipped || clickedCard.matched) return;
 
-  const handleCardClick = (card) => {
-    if (
-      disabled ||
-      flipped.find((c) => c.id === card.id) ||
-      matched.includes(card.value)
-    ) {
-      return;
-    }
+    clickedCard.flipped = true;
 
-    const newFlipped = [...flipped, card];
+    const newFlipped = [...flipped, index];
+    setCards(newCards);
     setFlipped(newFlipped);
 
     if (newFlipped.length === 2) {
       setDisabled(true);
 
-      if (newFlipped[0].value === newFlipped[1].value) {
-        setMatched((prev) => [...prev, newFlipped[0].value]);
+      const [firstIdx, secondIdx] = newFlipped;
 
-        setTimeout(() => {
-          setFlipped([]);
-          setDisabled(false);
-        }, 500);
+      if (newCards[firstIdx].value === newCards[secondIdx].value) {
+        newCards[firstIdx].matched = true;
+        newCards[secondIdx].matched = true;
+        setCards(newCards);
+        setFlipped([]);
+        setDisabled(false);
       } else {
         setTimeout(() => {
+          newCards[firstIdx].flipped = false;
+          newCards[secondIdx].flipped = false;
+          setCards([...newCards]);
           setFlipped([]);
           setDisabled(false);
-        }, 1000);
+        }, 800);
       }
     }
   };
 
   return (
-    <div>
-      {/* Do not remove the main div */}
+    <div className="app">
+      <h1>Memory Game</h1>
 
-      {level === "" ? (
-        <div className="levels_container">
-          <h1>Welcome!</h1>
-          <h2>Select Level</h2>
+      <select onChange={(e) => setLevel(e.target.value)} value={level}>
+        <option value="">Select Level</option>
+        <option value="easy">Easy</option>
+        <option value="normal">Normal</option>
+        <option value="hard">Hard</option>
+      </select>
 
-          <button id="easy" data-cy="easy" onClick={() => handleLevel("easy")}>
-            Easy
-          </button>
-
-          <button id="normal" data-cy="normal" onClick={() => handleLevel("normal")}>
-            Normal
-          </button>
-
-          <button id="hard" data-cy="hard" onClick={() => handleLevel("hard")}>
-            Hard
-          </button>
-        </div>
-      ) : (
-        <>
-          <h2>{level.toUpperCase()} LEVEL</h2>
-
-          <div className="cells_container">
-            {cards.map((card) => {
-              const isOpen =
-                flipped.find((c) => c.id === card.id) ||
-                matched.includes(card.value);
-
-              return (
-                <div
-                  key={card.id}
-                  className={`cell ${isOpen ? "open" : ""}`}
-                  onClick={() => handleCardClick(card)}
-                >
-                  {isOpen ? card.value : "?"}
-                </div>
-              );
-            })}
+      <div className="grid">
+        {cards.map((card, index) => (
+          <div
+            key={card.id}
+            className={`card ${card.flipped || card.matched ? "flipped" : ""}`}
+            onClick={() => handleFlip(index)}
+          >
+            {card.flipped || card.matched ? card.value : "?"}
           </div>
-
-          {matched.length === levelConfig[level] && (
-            <h2>🎉 You Won!</h2>
-          )}
-        </>
-      )}
+        ))}
+      </div>
     </div>
   );
 };
