@@ -72,53 +72,74 @@ const App = () => {
   };
 
   return (
-    <div>
-      {level === "" ? (
-        <div className="levels_container">
-          <h1>Welcome!</h1>
-          <h2>Select Level</h2>
+  <div>
+    {level === "" ? (
+      <div className="levels_container">
+        <h1>Welcome!</h1>
+        <h2>Select Level</h2>
 
-          <button id="easy" data-cy="easy" onClick={() => handleLevel("easy")}>
-  Easy
-</button>
+        <label htmlFor="easy">
+          <input
+            type="radio"
+            id="easy"
+            name="level"
+            value="easy"
+            onChange={() => handleLevel("easy")}
+          />
+          Easy
+        </label>
 
-<button id="normal" data-cy="normal" onClick={() => handleLevel("normal")}>
-  Normal
-</button>
+        <label htmlFor="normal">
+          <input
+            type="radio"
+            id="normal"
+            name="level"
+            value="normal"
+            onChange={() => handleLevel("normal")}
+          />
+          Normal
+        </label>
 
-<button id="hard" data-cy="hard" onClick={() => handleLevel("hard")}>
-  Hard
-</button>
+        <label htmlFor="hard">
+          <input
+            type="radio"
+            id="hard"
+            name="level"
+            value="hard"
+            onChange={() => handleLevel("hard")}
+          />
+          Hard
+        </label>
+      </div>
+    ) : (
+      <>
+        <h2>{level.toUpperCase()} LEVEL</h2>
+
+        <div className="cells_container">
+          {cards.map((card) => {
+            const isOpen =
+              flipped.find((c) => c.id === card.id) ||
+              matched.includes(card.value);
+
+            return (
+              <div
+                key={card.id}
+                className={`cell ${isOpen ? "open" : ""}`}
+                onClick={() => handleCardClick(card)}
+              >
+                {isOpen ? card.value : "?"}
+              </div>
+            );
+          })}
         </div>
-      ) : (
-        <>
-          <h2>{level.toUpperCase()} LEVEL</h2>
 
-          <div className="cells_container">
-            {cards.map((card) => {
-              const isOpen =
-                flipped.find((c) => c.id === card.id) ||
-                matched.includes(card.value);
-
-              return (
-                <div
-                  key={card.id}
-                  className={`cell ${isOpen ? "open" : ""}`}
-                  onClick={() => handleCardClick(card)}
-                >
-                  {isOpen ? card.value : "?"}
-                </div>
-              );
-            })}
-          </div>
-
-          {matched.length === levelConfig[level] && (
-            <h2>🎉 You Won!</h2>
-          )}
-        </>
-      )}
-    </div>
-  );
+        {matched.length === levelConfig[level] && (
+          <h2>🎉 You Won!</h2>
+        )}
+      </>
+    )}
+  </div>
+);
 };
 
 export default App;
