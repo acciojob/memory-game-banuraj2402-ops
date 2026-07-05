@@ -8,16 +8,18 @@ const levelConfig = {
 };
 
 const App = () => {
+  const [selectedLevel, setSelectedLevel] = useState("");
   const [level, setLevel] = useState("");
   const [cards, setCards] = useState([]);
   const [flipped, setFlipped] = useState([]);
   const [matched, setMatched] = useState([]);
   const [disabled, setDisabled] = useState(false);
 
-  const createBoard = (pairs) => {
+  const createBoard = (totalCards) => {
+    const pairCount = totalCards / 2;
     const numbers = [];
 
-    for (let i = 1; i <= pairs; i++) {
+    for (let i = 1; i <= pairCount; i++) {
       numbers.push(i);
       numbers.push(i);
     }
@@ -35,7 +37,9 @@ const App = () => {
     setDisabled(false);
   };
 
-  const handleLevel = (selectedLevel) => {
+  const startGame = () => {
+    if (!selectedLevel) return;
+
     setLevel(selectedLevel);
     createBoard(levelConfig[selectedLevel]);
   };
@@ -66,80 +70,92 @@ const App = () => {
         setTimeout(() => {
           setFlipped([]);
           setDisabled(false);
-        }, 1000);
+        }, 800);
       }
     }
   };
 
-  return (
-  <div>
-    {level === "" ? (
+  if (level === "") {
+    return (
       <div className="levels_container">
         <h1>Welcome!</h1>
         <h2>Select Level</h2>
 
-        <label htmlFor="easy">
+        <label>
           <input
             type="radio"
-            id="easy"
             name="level"
             value="easy"
-            onChange={() => handleLevel("easy")}
+            checked={selectedLevel === "easy"}
+            onChange={() => setSelectedLevel("easy")}
           />
           Easy
         </label>
 
-        <label htmlFor="normal">
+        <label>
           <input
             type="radio"
-            id="normal"
             name="level"
             value="normal"
-            onChange={() => handleLevel("normal")}
+            checked={selectedLevel === "normal"}
+            onChange={() => setSelectedLevel("normal")}
           />
           Normal
         </label>
 
-        <label htmlFor="hard">
+        <label>
           <input
             type="radio"
-            id="hard"
             name="level"
             value="hard"
-            onChange={() => handleLevel("hard")}
+            checked={selectedLevel === "hard"}
+            onChange={() => setSelectedLevel("hard")}
           />
           Hard
         </label>
+
+        <br />
+
+        <button onClick={startGame}>Start</button>
       </div>
-    ) : (
-      <>
-        <h2>{level.toUpperCase()} LEVEL</h2>
+    );
+  }
 
-        <div className="cells_container">
-          {cards.map((card) => {
-            const isOpen =
-              flipped.find((c) => c.id === card.id) ||
-              matched.includes(card.value);
+  return (
+    <div>
+      <h2>{level.toUpperCase()} LEVEL</h2>
 
-            return (
-              <div
-                key={card.id}
-                className={`cell ${isOpen ? "open" : ""}`}
-                onClick={() => handleCardClick(card)}
-              >
-                {isOpen ? card.value : "?"}
-              </div>
-            );
-          })}
-        </div>
+      <div
+        className="cells_container"
+        style={{
+          gridTemplateColumns:
+            level === "easy"
+              ? "repeat(2, 80px)"
+              : "repeat(4, 80px)",
+        }}
+      >
+        {cards.map((card) => {
+          const isOpen =
+            flipped.find((c) => c.id === card.id) ||
+            matched.includes(card.value);
 
-        {matched.length === levelConfig[level] && (
-          <h2>🎉 You Won!</h2>
-        )}
-      </>
-    )}
-  </div>
-);
+          return (
+            <div
+              key={card.id}
+              className={`cell ${isOpen ? "open" : ""}`}
+              onClick={() => handleCardClick(card)}
+            >
+              {isOpen ? card.value : "?"}
+            </div>
+          );
+        })}
+      </div>
+
+      {matched.length === levelConfig[level] / 2 && (
+        <h2>🎉 You Won!</h2>
+      )}
+    </div>
+  );
 };
 
 export default App;
